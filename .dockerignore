@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+venv/
+hrms_backend/
+.vscode/
+.git/
+.gitignore
+.env
+*.md

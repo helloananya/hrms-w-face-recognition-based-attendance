@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: hrms_root_pass
+      MYSQL_DATABASE: hrms_data
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - SECRET_KEY=hrms-docker-secret-key
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASSWORD=hrms_root_pass
+      - DB_NAME=hrms_data
+      - FLASK_DEBUG=true
+      - FACE_MODEL=buffalo_l
+      - FACE_THRESHOLD=0.4
+    volumes:
+      - face_data:/app/static/faces
+
+volumes:
+  mysql_data:
+  face_data:
